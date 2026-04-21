@@ -12,6 +12,8 @@ venv/
 node_modules/
 dist/
 .vite/
+tsconfig.tsbuildinfo
+*.tsbuildinfo
 
 # Project data
 data/agent.db
