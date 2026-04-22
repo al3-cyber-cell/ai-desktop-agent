@@ -61,8 +61,8 @@ class ConversationCreate(BaseModel):
 def health() -> dict[str, Any]:
     info: dict[str, Any] = {
         "status": "ok",
-        "anthropic_key_set": bool(settings.anthropic_api_key),
-        "model": settings.anthropic_model,
+        "openai_key_set": bool(settings.openai_api_key),
+        "model": settings.openai_model,
     }
     info["google"] = auth_status()
     return info
@@ -71,7 +71,7 @@ def health() -> dict[str, Any]:
 @app.get("/api/tools")
 def list_tools() -> dict[str, Any]:
     agent = get_agent()
-    return {"tools": [t.to_claude() for t in agent.tools.values()]}
+    return {"tools": [t.to_openai() for t in agent.tools.values()]}
 
 
 @app.get("/api/conversations")

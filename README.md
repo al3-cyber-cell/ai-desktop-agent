@@ -1,7 +1,7 @@
 # AI Desktop Agent
 
-A local, Claude-powered AI agent that runs on your machine with a native desktop
-window. It can:
+A local, OpenAI-powered AI agent (default model: `gpt-5`) that runs on your
+machine with a native desktop window. It can:
 
 - 💬 Chat with long-term memory
 - 🔎 Search the web and read pages
@@ -11,7 +11,7 @@ window. It can:
 - 📂 Read files and PDFs on your computer
 - ✅ Manage a todo / task list
 
-Everything runs locally. Your Anthropic API key, Google tokens, and chat history
+Everything runs locally. Your OpenAI API key, Google tokens, and chat history
 stay on your machine.
 
 ---
@@ -37,10 +37,11 @@ cd frontend && npm install && npm run build && cd ..
 
 ```bash
 cp .env.example .env
-# edit .env and paste your ANTHROPIC_API_KEY
+# edit .env and paste your OPENAI_API_KEY
 ```
 
-Get an Anthropic API key at <https://console.anthropic.com/>.
+Get an OpenAI API key at <https://platform.openai.com/api-keys>. The default
+model is `gpt-5`; override via `OPENAI_MODEL` in `.env`.
 
 ### 3. (Optional) Authorize Google
 
@@ -114,8 +115,8 @@ cd frontend && npm run lint && npm run typecheck
                                                   │
                                         ┌─────────▼──────────┐
                                         │  Agent loop        │
-                                        │  (Anthropic API +  │
-                                        │   tool use)        │
+                                        │  (OpenAI API +     │
+                                        │   function calling)│
                                         └─────────┬──────────┘
                                                   │
       ┌───────────────┬───────────────┬───────────┼───────────────┬───────────────┐
@@ -125,7 +126,7 @@ cd frontend && npm run lint && npm run typecheck
     readability)    + OAuth)       (allowlist)  read_file      (todos)         (facts)
 ```
 
-### Tools available to Claude
+### Tools available to the agent
 
 | Tool | Purpose |
 |---|---|

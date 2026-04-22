@@ -16,9 +16,13 @@ class ToolSpec:
     input_schema: dict[str, Any]
     func: ToolFn
 
-    def to_claude(self) -> dict[str, Any]:
+    def to_openai(self) -> dict[str, Any]:
+        """OpenAI Chat Completions function-tool schema."""
         return {
-            "name": self.name,
-            "description": self.description,
-            "input_schema": self.input_schema,
+            "type": "function",
+            "function": {
+                "name": self.name,
+                "description": self.description,
+                "parameters": self.input_schema,
+            },
         }

@@ -16,7 +16,7 @@ type Conversation = {
 
 type Health = {
   status: string;
-  anthropic_key_set: boolean;
+  openai_key_set: boolean;
   model: string;
   google: {
     credentials_present: boolean;
@@ -81,37 +81,50 @@ export default function App() {
         if (m.role === "user") {
           if (typeof m.content === "string") {
             blocks.push({ kind: "user", text: m.content });
-          } else if (Array.isArray(m.content)) {
-            for (const b of m.content) {
-              if (b.type === "tool_result") {
-                let result: unknown = b.content;
-                try {
-                  result = JSON.parse(b.content);
-                } catch {
-                  /* leave as string */
-                }
-                blocks.push({
-                  kind: "tool_result",
-                  name: "",
-                  result,
-                  tool_use_id: b.tool_use_id,
-                });
-              }
-            }
           }
-        } else if (m.role === "assistant" && Array.isArray(m.content)) {
-          for (const b of m.content) {
-            if (b.type === "text") {
-              blocks.push({ kind: "assistant", text: b.text });
-            } else if (b.type === "tool_use") {
-              blocks.push({
-                kind: "tool_use",
-                name: b.name,
-                input: b.input,
-                id: b.id,
-              });
-            }
+        } else if (m.role === "assistant" && m.content && typeof m.content === "object") {
+          const c = m.content as {
+            content?: string;
+            tool_calls?: Array<{
+              id: string;
+              function: { name: string; arguments: string };
+            }>;
+          };
+          if (c.content) {
+            blocks.push({ kind: "assistant", text: c.content });
           }
+          for (const tc of c.tool_calls || []) {
+            let input: unknown = {};
+            try {
+              input = JSON.parse(tc.function.arguments || "{}");
+            } catch {
+              input = { _raw: tc.function.arguments };
+            }
+            blocks.push({
+              kind: "tool_use",
+              name: tc.function.name,
+              input,
+              id: tc.id,
+            });
+          }
+        } else if (m.role === "tool" && m.content && typeof m.content === "object") {
+          const c = m.content as {
+            tool_call_id?: string;
+            name?: string;
+            content?: string;
+          };
+          let result: unknown = c.content;
+          try {
+            result = JSON.parse(c.content || "");
+          } catch {
+            /* leave as string */
+          }
+          blocks.push({
+            kind: "tool_result",
+            name: c.name || "",
+            result,
+            tool_use_id: c.tool_call_id || "",
+          });
         }
       }
       setMessages(blocks);
@@ -258,8 +271,8 @@ export default function App() {
               <div>Model: {health.model}</div>
               <div>
                 API key:{" "}
-                <span className={health.anthropic_key_set ? "ok" : "warn"}>
-                  {health.anthropic_key_set ? "set" : "missing"}
+                <span className={health.openai_key_set ? "ok" : "warn"}>
+                  {health.openai_key_set ? "set" : "missing"}
                 </span>
               </div>
               <div>

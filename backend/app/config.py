@@ -24,10 +24,9 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
-    anthropic_model: str = Field(
-        default="claude-sonnet-4-5", alias="ANTHROPIC_MODEL"
-    )
+    openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
+    openai_model: str = Field(default="gpt-5", alias="OPENAI_MODEL")
+    openai_base_url: str = Field(default="", alias="OPENAI_BASE_URL")
     max_tool_iterations: int = Field(default=12, alias="MAX_TOOL_ITERATIONS")
 
     # Google OAuth (for Gmail + Calendar). credentials.json is the OAuth client
